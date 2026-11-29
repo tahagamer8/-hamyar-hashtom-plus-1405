@@ -905,17 +905,6 @@
           ],
           "answer": 0,
           "explanation": "بصل‌النخاع بخشی از ساقهٔ مغز است و در تنظیم برخی فعالیت‌های غیرارادی مهم مانند تنفس و ضربان قلب نقش دارد."
-        },
-        {
-          "question": "در یک انعکاس ساده، کدام ترتیب کلی مسیر پیام درست است؟",
-          "options": [
-            "گیرنده، نورون حسی، مرکز عصبی، نورون حرکتی، اندام پاسخ‌دهنده",
-            "اندام پاسخ‌دهنده، نورون حرکتی، گیرنده، نورون حسی، مرکز عصبی",
-            "مخچه، ماهیچه، گیرنده، مخ، دارینه",
-            "نورون حرکتی، گیرنده، آسه، پوست، مرکز عصبی"
-          ],
-          "answer": 0,
-          "explanation": "در مسیر سادهٔ انعکاس، گیرنده محرک را دریافت می‌کند؛ پیام از راه نورون حسی به مرکز عصبی می‌رسد و فرمان از راه نورون حرکتی به اندام پاسخ‌دهنده می‌رود."
         }
       ],
       "pageStart": 28,
@@ -1085,8 +1074,7 @@
             "تفکیک درست دستگاه عصبی مرکزی و محیطی",
             "توضیح جهت انتقال پیام در نورون حسی و حرکتی",
             "ترتیب درست اجزای مسیر انعکاس و توضیح نقش آن‌ها",
-            "بیان روشن تفاوت پاسخ انعکاسی و حرکت ارادی",
-            "استفاده از واژه‌های علمی مناسب و نظم منطقی متن"
+            "بیان روشن تفاوت پاسخ انعکاسی و حرکت ارادی با واژه‌های علمی مناسب و نظم منطقی"
           ],
           "source": "تألیفی فهمینو"
         }
@@ -1100,7 +1088,7 @@
         "printedPageEndMethod": "derived_from_next_official_toc_start_minus_one",
         "pdfPhysicalPageStart": null,
         "pdfPhysicalPageEnd": null,
-        "physicalPdfPageMappingStatus": "parser_candidate_not_manually_verified",
+        "physicalPdfPageMappingStatus": "not_verified",
         "verifiedAt": "2026-11-24",
         "method": "Firecrawl PDF parser returned the official C806.pdf table of contents while extracting physical pages 1-24 of 152. Printed chapter starts were captured from the TOC; physical PDF page offsets were not independently mapped.",
         "pdfParserCandidate": {
