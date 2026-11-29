@@ -107,7 +107,26 @@ class ContentQualityAuditTests(unittest.TestCase):
             self.assertEqual(mapping["officialTocEntry"], toc_entry)
             self.assertEqual(mapping["printedPageStart"], printed_page)
             self.assertEqual(mapping["titleMatchStatus"], title_status)
-            self.assertEqual(mapping["physicalPdfPageMappingStatus"], "not_verified")
+            expected_physical_mapping_status = (
+                "parser_candidate_not_manually_verified"
+                if title == "تنظیم عصبی" else "not_verified"
+            )
+            self.assertEqual(
+                mapping["physicalPdfPageMappingStatus"],
+                expected_physical_mapping_status,
+            )
+            if title == "تنظیم عصبی":
+                candidate = mapping["pdfParserCandidate"]
+                self.assertEqual(candidate["candidatePhysicalPageStart"], 28)
+                self.assertEqual(candidate["candidatePhysicalPageEnd"], 34)
+                self.assertEqual(
+                    candidate["evidenceStatus"],
+                    "parser_extracted_not_manually_visually_reviewed",
+                )
+                self.assertEqual(candidate["parsedPhysicalPages"], 50)
+                self.assertEqual(candidate["totalPhysicalPages"], 152)
+            else:
+                self.assertNotIn("pdfParserCandidate", mapping)
             if title_status == "verified":
                 self.assertEqual(normalize_toc_title(title), normalize_toc_title(toc_entry))
             else:
@@ -214,6 +233,65 @@ class ContentQualityAuditTests(unittest.TestCase):
         self.assertEqual(
             verification["evidenceStatus"],
             "parser_query_extracted_not_manually_visually_confirmed",
+        )
+
+    def test_science_nervous_system_chapter_has_original_learning_pack_and_parser_candidate_only(self):
+        root = Path(__file__).resolve().parents[1]
+        pack = json.loads(
+            (root / "assets/content/subjects/science.json").read_text(encoding="utf-8")
+        )
+        chapter = pack["chapters"][3]
+        result = audit_chapter("science", pack["title"], pack, chapter, 4)
+
+        self.assertEqual(chapter["title"], "تنظیم عصبی")
+        self.assertGreaterEqual(len(chapter["lessonContent"]), 350)
+        self.assertEqual(len(chapter["questions"]), 6)
+        self.assertEqual(len(chapter["advancedQuestions"]), 3)
+        self.assertEqual(len(chapter["workedExamples"]), 2)
+        self.assertEqual(len(chapter["chapterExam"]), 8)
+        self.assertEqual(result["workedExampleCount"], 2)
+        self.assertEqual(result["commonMistakeCount"], 7)
+        self.assertEqual(result["validQuestionCount"], 9)
+        self.assertEqual(result["explainedQuestionCount"], 9)
+        self.assertTrue(result["pedagogicalComplete"])
+        self.assertFalse(result["sourceMapped"])
+        self.assertEqual(result["status"], "نیازمند منبع")
+        self.assertEqual(
+            result["independentQuestionFormats"],
+            ["multiple_choice", "short_answer", "true_false"],
+        )
+        self.assertEqual(result["reusedBasePromptAdvancedQuestionCount"], 0)
+        self.assertEqual(result["reusedPointRestatementCount"], 0)
+        self.assertEqual(result["genericLearningGoalCount"], 0)
+        self.assertEqual(result["genericPointExplanationCount"], 0)
+        self.assertEqual(result["genericFinalCheckStepCount"], 0)
+        self.assertTrue(all(len(step) >= 80 for step in chapter["solutionSteps"]))
+        for term in ("نورون", "دارینه", "آسه", "مخچه", "ساقهٔ مغز", "نخاع", "سیناپس"):
+            self.assertIn(term, chapter["lessonContent"])
+
+        mapping = chapter["sourceMapping"]
+        candidate = mapping["pdfParserCandidate"]
+        self.assertEqual(
+            mapping["status"],
+            "printed_toc_verified_physical_pdf_unverified",
+        )
+        self.assertEqual(
+            mapping["physicalPdfPageMappingStatus"],
+            "parser_candidate_not_manually_verified",
+        )
+        self.assertEqual(candidate["candidatePhysicalPageStart"], 28)
+        self.assertEqual(candidate["candidatePhysicalPageEnd"], 34)
+        self.assertEqual(
+            candidate["evidenceStatus"],
+            "parser_extracted_not_manually_visually_reviewed",
+        )
+        self.assertIsNone(mapping["pdfPhysicalPageStart"])
+        self.assertIsNone(mapping["pdfPhysicalPageEnd"])
+        self.assertEqual(result["pdfParserCandidatePhysicalPageStart"], 28)
+        self.assertEqual(result["pdfParserCandidatePhysicalPageEnd"], 34)
+        self.assertEqual(
+            result["pdfParserEvidenceStatus"],
+            "parser_extracted_not_manually_visually_reviewed",
         )
 
     def test_complete_requires_all_pedagogical_and_source_gates(self):
