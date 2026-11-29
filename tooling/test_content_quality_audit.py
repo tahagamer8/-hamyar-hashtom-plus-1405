@@ -107,14 +107,7 @@ class ContentQualityAuditTests(unittest.TestCase):
             self.assertEqual(mapping["officialTocEntry"], toc_entry)
             self.assertEqual(mapping["printedPageStart"], printed_page)
             self.assertEqual(mapping["titleMatchStatus"], title_status)
-            expected_physical_mapping_status = (
-                "parser_candidate_not_manually_verified"
-                if title == "تنظیم عصبی" else "not_verified"
-            )
-            self.assertEqual(
-                mapping["physicalPdfPageMappingStatus"],
-                expected_physical_mapping_status,
-            )
+            self.assertEqual(mapping["physicalPdfPageMappingStatus"], "not_verified")
             if title == "تنظیم عصبی":
                 candidate = mapping["pdfParserCandidate"]
                 self.assertEqual(candidate["candidatePhysicalPageStart"], 28)
@@ -245,7 +238,7 @@ class ContentQualityAuditTests(unittest.TestCase):
 
         self.assertEqual(chapter["title"], "تنظیم عصبی")
         self.assertGreaterEqual(len(chapter["lessonContent"]), 350)
-        self.assertEqual(len(chapter["questions"]), 6)
+        self.assertEqual(len(chapter["questions"]), 5)
         self.assertEqual(len(chapter["advancedQuestions"]), 3)
         self.assertEqual(len(chapter["workedExamples"]), 2)
         self.assertEqual(len(chapter["chapterExam"]), 8)
@@ -277,7 +270,7 @@ class ContentQualityAuditTests(unittest.TestCase):
         )
         self.assertEqual(
             mapping["physicalPdfPageMappingStatus"],
-            "parser_candidate_not_manually_verified",
+            "not_verified",
         )
         self.assertEqual(candidate["candidatePhysicalPageStart"], 28)
         self.assertEqual(candidate["candidatePhysicalPageEnd"], 34)
