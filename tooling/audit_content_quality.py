@@ -286,6 +286,8 @@ def audit_chapter(
         gaps.append("کمتر از دو نکتهٔ اشتباه رایج ثبت شده")
     mapping = chapter.get("sourceMapping")
     mapping = mapping if isinstance(mapping, dict) else {}
+    parser_candidate = mapping.get("pdfParserCandidate")
+    parser_candidate = parser_candidate if isinstance(parser_candidate, dict) else {}
     printed_toc_status = clean_text(mapping.get("status"))
     printed_toc_entry_found = printed_toc_status in {
         "printed_toc_verified_physical_pdf_unverified",
@@ -372,6 +374,9 @@ def audit_chapter(
             chapter.get("sourceMapping", {}).get("pdfPhysicalPageEnd")
             if isinstance(chapter.get("sourceMapping"), dict) else None
         ),
+        "pdfParserCandidatePhysicalPageStart": parser_candidate.get("candidatePhysicalPageStart"),
+        "pdfParserCandidatePhysicalPageEnd": parser_candidate.get("candidatePhysicalPageEnd"),
+        "pdfParserEvidenceStatus": clean_text(parser_candidate.get("evidenceStatus")),
         "pageStart": chapter.get("pageStart"),
         "pageEnd": chapter.get("pageEnd"),
         "sourceLesson": clean_text(chapter.get("sourceLesson")),
@@ -621,6 +626,18 @@ def render_markdown(report: dict[str, Any]) -> str:
             and isinstance(row.get("pdfPhysicalPageEnd"), int)
             else "تأییدنشده"
         )
+        candidate_start = row.get("pdfParserCandidatePhysicalPageStart")
+        candidate_end = row.get("pdfParserCandidatePhysicalPageEnd")
+        if (
+            physical_page == "تأییدنشده"
+            and isinstance(candidate_start, int)
+            and isinstance(candidate_end, int)
+            and row.get("pdfParserEvidenceStatus") == "parser_extracted_not_manually_visually_reviewed"
+        ):
+            physical_page = (
+                f"نامزد استخراج ماشینی {candidate_start}–{candidate_end}؛ "
+                "بازبینی بصری نشده"
+            )
         toc_status = (
             "عنوان تأییدشده"
             if row.get("printedTocTitleVerified")
