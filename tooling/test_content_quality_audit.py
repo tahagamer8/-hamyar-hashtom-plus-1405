@@ -287,6 +287,55 @@ class ContentQualityAuditTests(unittest.TestCase):
             "parser_extracted_not_manually_visually_reviewed",
         )
 
+    def test_science_senses_and_movement_chapter_has_independent_original_learning_pack(self):
+        root = Path(__file__).resolve().parents[1]
+        pack = json.loads(
+            (root / "assets/content/subjects/science.json").read_text(encoding="utf-8")
+        )
+        chapter = pack["chapters"][4]
+        result = audit_chapter("science", pack["title"], pack, chapter, 5)
+
+        self.assertEqual(chapter["title"], "حس و حرکت")
+        self.assertGreaterEqual(len(chapter["lessonContent"]), 3500)
+        self.assertEqual(len(chapter["points"]), 8)
+        self.assertEqual(len(chapter["questions"]), 5)
+        self.assertEqual(len(chapter["advancedQuestions"]), 3)
+        self.assertEqual(len(chapter["workedExamples"]), 2)
+        self.assertEqual(len(chapter["chapterExam"]), 8)
+        self.assertEqual(len(chapter["commonMistakes"]), 7)
+        self.assertEqual(result["validQuestionCount"], 8)
+        self.assertEqual(result["explainedQuestionCount"], 8)
+        self.assertTrue(result["pedagogicalComplete"])
+        self.assertFalse(result["sourceMapped"])
+        self.assertEqual(result["status"], "نیازمند منبع")
+        self.assertEqual(
+            result["independentQuestionFormats"],
+            ["multiple_choice", "short_answer", "true_false"],
+        )
+        self.assertEqual(result["reusedBasePromptAdvancedQuestionCount"], 0)
+        self.assertEqual(result["reusedPointRestatementCount"], 0)
+        self.assertEqual(result["genericLearningGoalCount"], 0)
+        self.assertEqual(result["genericPointExplanationCount"], 0)
+        self.assertEqual(result["genericFinalCheckStepCount"], 0)
+        self.assertTrue(all(len(step) >= 80 for step in chapter["solutionSteps"]))
+        for term in (
+            "گیرندهٔ حسی", "شبکیه", "عنبیه", "حلزون", "پردهٔ صماخ",
+            "رباط", "زردپی", "دوسر بازویی", "سه‌سر بازویی",
+        ):
+            self.assertIn(term, chapter["lessonContent"])
+
+        mapping = chapter["sourceMapping"]
+        self.assertEqual(mapping["officialTocEntry"], "حس و حرکت")
+        self.assertEqual(mapping["printedPageStart"], 35)
+        self.assertEqual(mapping["physicalPdfPageMappingStatus"], "not_verified")
+        self.assertIsNone(mapping["pdfPhysicalPageStart"])
+        self.assertIsNone(mapping["pdfPhysicalPageEnd"])
+        self.assertEqual(
+            mapping["status"],
+            "printed_toc_verified_physical_pdf_unverified",
+        )
+        self.assertEqual(chapter["essayQuestions"][0]["questionType"], "essay")
+
     def test_complete_requires_all_pedagogical_and_source_gates(self):
         pack, chapter = complete_fixture()
         result = audit_chapter("sample", "نمونه", pack, chapter, 1)
