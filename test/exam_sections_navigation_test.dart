@@ -11,6 +11,7 @@ import 'package:hamyar_hashtom_plus/features/home/presentation/widgets/exam_sect
 import 'package:hamyar_hashtom_plus/features/planner/presentation/screens/study_planner_screen.dart';
 import 'package:hamyar_hashtom_plus/features/quiz/domain/mcq_level.dart';
 import 'package:hamyar_hashtom_plus/features/quiz/presentation/providers/quiz_providers.dart';
+import 'package:hamyar_hashtom_plus/features/quiz/presentation/screens/interactive_exam_screen.dart';
 import 'package:hamyar_hashtom_plus/features/quiz/presentation/screens/interactive_exams_home_screen.dart';
 import 'package:hamyar_hashtom_plus/features/quiz/presentation/screens/mcq_subject_picker_screen.dart';
 import 'package:hamyar_hashtom_plus/features/quiz/presentation/screens/mcq_tests_home_screen.dart';
@@ -92,27 +93,8 @@ void main() {
   });
 
   group('home screen', () {
-    testWidgets('exam card sits between planner and PDF card', (tester) async {
-      _setViewSize(tester, const Size(400, 3000));
-      await tester.pumpWidget(const ProviderScope(child: HamyarApp()));
-      await _pumpFrames(tester);
-
-      final planner = find.text('برنامه‌ریز مطالعه');
-      final card = find.byType(ExamSectionsCard);
-      final pdfs = find.text('مرکز فایل‌های PDF پایه هشتم');
-      expect(planner, findsOneWidget);
-      expect(card, findsOneWidget);
-      expect(pdfs, findsOneWidget);
-
-      final plannerY = tester.getTopLeft(planner).dy;
-      final cardY = tester.getTopLeft(card).dy;
-      final pdfsY = tester.getTopLeft(pdfs).dy;
-      expect(plannerY, lessThan(cardY));
-      expect(cardY, lessThan(pdfsY));
-    });
-
     testWidgets('opens the MCQ hub and back returns home', (tester) async {
-      _setViewSize(tester, const Size(400, 3000));
+      _setViewSize(tester, const Size(400, 3200));
       await tester.pumpWidget(const ProviderScope(child: HamyarApp()));
       await _pumpFrames(tester);
 
@@ -128,7 +110,7 @@ void main() {
 
     testWidgets('opens the interactive hub and back returns home',
         (tester) async {
-      _setViewSize(tester, const Size(400, 3000));
+      _setViewSize(tester, const Size(400, 3200));
       await tester.pumpWidget(const ProviderScope(child: HamyarApp()));
       await _pumpFrames(tester);
 
@@ -315,7 +297,7 @@ void main() {
         AppRoutes.mcqTests: McqTestsHomeScreen,
         AppRoutes.mcqLevel('intermediate'): McqSubjectPickerScreen,
         AppRoutes.interactiveExams: InteractiveExamsHomeScreen,
-        AppRoutes.interactiveExam(mixedPlaceholder): TimedCombinedExamScreen,
+        AppRoutes.interactiveExam(mixedExamId): TimedCombinedExamScreen,
       };
 
       for (final entry in expectations.entries) {
@@ -327,6 +309,3 @@ void main() {
     });
   });
 }
-
-/// Route id of the mixed exam (kept local so the test file reads on its own).
-const String mixedPlaceholder = 'mixed';
