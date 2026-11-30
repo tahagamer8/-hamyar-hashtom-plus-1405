@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hamyar_hashtom_plus/core/constants/app_feature.dart';
+import 'package:hamyar_hashtom_plus/core/widgets/error_retry_view.dart';
 import 'package:hamyar_hashtom_plus/features/subjects/presentation/providers/subjects_providers.dart';
 import 'package:hamyar_hashtom_plus/features/subjects/presentation/widgets/subject_card.dart';
 
@@ -31,6 +32,10 @@ class FeatureSubjectsScreen extends ConsumerWidget {
     final feature = matching.first;
     final subjects = ref.watch(subjectsProvider);
     final theme = Theme.of(context);
+    // Darkened so the white text on the banner keeps a readable contrast even
+    // for light feature colors such as amber.
+    final bannerStart = Color.lerp(feature.color, Colors.black, 0.30)!;
+    final bannerEnd = Color.lerp(feature.color, Colors.black, 0.50)!;
 
     return Scaffold(
       appBar: AppBar(title: Text(feature.title)),
@@ -46,10 +51,7 @@ class FeatureSubjectsScreen extends ConsumerWidget {
                   gradient: LinearGradient(
                     begin: Alignment.topRight,
                     end: Alignment.bottomLeft,
-                    colors: [
-                      feature.color,
-                      Color.lerp(feature.color, Colors.black, 0.22)!,
-                    ],
+                    colors: [bannerStart, bannerEnd],
                   ),
                 ),
                 child: Row(
@@ -102,19 +104,20 @@ class FeatureSubjectsScreen extends ConsumerWidget {
                   },
                   childCount: items.length,
                 ),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: 2,
                   mainAxisSpacing: 14,
                   crossAxisSpacing: 14,
-                  childAspectRatio: 0.88,
+                  mainAxisExtent: SubjectCard.extentFor(context),
                 ),
               ),
             ),
           ],
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) => const Center(
-          child: Text('بارگذاری فهرست درس‌ها ناموفق بود.'),
+        error: (error, stack) => ErrorRetryView(
+          message: 'بارگذاری فهرست درس‌ها ناموفق بود.',
+          onRetry: () => ref.invalidate(subjectsProvider),
         ),
       ),
     );

@@ -4,8 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hamyar_hashtom_plus/core/router/app_routes.dart';
+import 'package:hamyar_hashtom_plus/core/theme/app_tokens.dart';
+import 'package:hamyar_hashtom_plus/core/widgets/error_retry_view.dart';
+import 'package:hamyar_hashtom_plus/core/widgets/icon_badge.dart';
 import 'package:hamyar_hashtom_plus/features/favorites/presentation/providers/favorites_provider.dart';
 import 'package:hamyar_hashtom_plus/features/documents/presentation/screens/pdf_reader_screen.dart';
+import 'package:hamyar_hashtom_plus/features/subjects/presentation/utils/subject_style.dart';
 
 class FavoritesScreen extends ConsumerStatefulWidget {
   const FavoritesScreen({super.key});
@@ -54,13 +58,19 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
   @override
   Widget build(BuildContext context) {
     final favorites = ref.watch(favoritesProvider);
+    final theme = Theme.of(context);
     return Scaffold(
       appBar: AppBar(title: const Text('علاقه‌مندی‌ها')),
       body: FutureBuilder<Map<String, dynamic>>(
         future: _catalogFuture,
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('بارگذاری علاقه‌مندی‌ها ناموفق بود.'));
+            return ErrorRetryView(
+              message: 'بارگذاری علاقه‌مندی‌ها ناموفق بود.',
+              onRetry: () => setState(() {
+                _catalogFuture = _loadCatalog(DefaultAssetBundle.of(context));
+              }),
+            );
           }
           if (!snapshot.hasData) {
             return const Center(child: CircularProgressIndicator());
@@ -158,19 +168,29 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
           }
 
           if (entries.isEmpty) {
-            return const Center(
+            return Center(
               child: Padding(
-                padding: EdgeInsets.all(28),
+                padding: const EdgeInsets.all(28),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.bookmark_border_rounded, size: 52),
-                    SizedBox(height: 12),
-                    Text('هنوز مطلبی نشان نکرده‌ای.'),
-                    SizedBox(height: 6),
+                    const IconBadge(
+                      icon: Icons.bookmark_border_rounded,
+                      color: Color(0xFF0284C7),
+                      size: 72,
+                    ),
+                    const SizedBox(height: AppSpace.lg),
+                    Text(
+                      'هنوز مطلبی نشان نکرده‌ای.',
+                      style: theme.textTheme.titleMedium,
+                    ),
+                    const SizedBox(height: 6),
                     Text(
                       'در صفحهٔ هر فصل یا کنار PDF جزوه و نمونه‌سؤال، روی نشانک بزن تا اینجا ذخیره شود.',
                       textAlign: TextAlign.center,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
                   ],
                 ),
@@ -186,10 +206,14 @@ class _FavoritesScreenState extends ConsumerState<FavoritesScreen> {
               final entry = entries[index];
               return Card(
                 child: ListTile(
-                  leading: Icon(
-                    entry.isPdf
+                  leading: IconBadge(
+                    icon: entry.isPdf
                         ? Icons.picture_as_pdf_rounded
                         : Icons.bookmark_rounded,
+                    color: entry.isPdf
+                        ? const Color(0xFFDC2626)
+                        : styleForSubject(entry.subjectId).color,
+                    size: 40,
                   ),
                   title: Text(entry.title),
                   subtitle: Text(entry.subjectTitle),

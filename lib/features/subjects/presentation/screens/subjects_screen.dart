@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hamyar_hashtom_plus/core/router/app_routes.dart';
+import 'package:hamyar_hashtom_plus/core/widgets/error_retry_view.dart';
 import 'package:hamyar_hashtom_plus/features/subjects/presentation/providers/subjects_providers.dart';
 import 'package:hamyar_hashtom_plus/features/subjects/presentation/widgets/subject_card.dart';
 
@@ -17,11 +18,11 @@ class SubjectsScreen extends ConsumerWidget {
       body: subjects.when(
         data: (items) => GridView.builder(
           padding: const EdgeInsets.all(16),
-          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: 2,
             mainAxisSpacing: 12,
             crossAxisSpacing: 12,
-            childAspectRatio: 0.95,
+            mainAxisExtent: SubjectCard.extentFor(context),
           ),
           itemCount: items.length,
           itemBuilder: (context, index) {
@@ -33,8 +34,10 @@ class SubjectsScreen extends ConsumerWidget {
           },
         ),
         loading: () => const Center(child: CircularProgressIndicator()),
-        error: (error, stack) =>
-            const Center(child: Text('خطا در بارگذاری دروس')),
+        error: (error, stack) => ErrorRetryView(
+          message: 'خطا در بارگذاری دروس',
+          onRetry: () => ref.invalidate(subjectsProvider),
+        ),
       ),
     );
   }
