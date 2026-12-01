@@ -336,6 +336,40 @@ class ContentQualityAuditTests(unittest.TestCase):
         )
         self.assertEqual(chapter["essayQuestions"][0]["questionType"], "essay")
 
+    def test_science_chapter_6_has_dedicated_hormonal_regulation_content(self):
+        root = Path(__file__).resolve().parents[1]
+        pack = json.loads(
+            (root / "assets/content/subjects/science.json").read_text(encoding="utf-8")
+        )
+        chapter = next(
+            item for item in pack["chapters"] if item["title"] == "تنظیم هورمونی"
+        )
+        result = audit_chapter("science", pack["title"], pack, chapter, 6)
+
+        self.assertGreaterEqual(len(chapter["lessonContent"]), 3000)
+        self.assertEqual(len(chapter["points"]), 8)
+        self.assertEqual(len(chapter["questions"]), 5)
+        self.assertEqual(len(chapter["advancedQuestions"]), 3)
+        self.assertEqual(len(chapter["workedExamples"]), 2)
+        self.assertEqual(len(chapter["chapterExam"]), 8)
+        self.assertEqual(len(chapter["commonMistakes"]), 7)
+        self.assertTrue(result["pedagogicalComplete"])
+        self.assertFalse(result["sourceMapped"])
+        self.assertEqual(result["status"], "نیازمند منبع")
+        self.assertEqual(
+            result["independentQuestionFormats"],
+            ["multiple_choice", "short_answer", "true_false"],
+        )
+        self.assertEqual(result["reusedBasePromptAdvancedQuestionCount"], 0)
+        self.assertEqual(result["reusedPointRestatementCount"], 0)
+        for term in ("غدهٔ درون‌ریز", "گیرنده", "هیپوفیز", "تیروئید",
+                     "لوزالمعده", "انسولین", "گلوکاگون", "بازخورد منفی"):
+            self.assertIn(term, chapter["lessonContent"])
+        self.assertEqual(chapter["sourceMapping"]["printedPageStart"], 47)
+        self.assertEqual(
+            chapter["sourceMapping"]["physicalPdfPageMappingStatus"], "not_verified"
+        )
+
     def test_complete_requires_all_pedagogical_and_source_gates(self):
         pack, chapter = complete_fixture()
         result = audit_chapter("sample", "نمونه", pack, chapter, 1)
