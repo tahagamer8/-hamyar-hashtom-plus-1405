@@ -10,6 +10,9 @@ import 'package:hamyar_hashtom_plus/features/documents/presentation/widgets/pdf_
 ///
 /// It needs no provider scope: it uses [PdfRepository.shared] unless a
 /// repository is passed in.
+///
+/// Inside a scrolling page the card takes the height of its content. Placed
+/// directly in a parent of fixed height it scrolls instead of overflowing.
 class LearningPdfsCard extends StatelessWidget {
   const LearningPdfsCard({
     super.key,
@@ -65,7 +68,7 @@ class LearningPdfsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
+    final card = Card(
       margin: const EdgeInsets.fromLTRB(16, 14, 16, 8),
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -124,6 +127,11 @@ class LearningPdfsCard extends StatelessWidget {
           ],
         ),
       ),
+    );
+    return LayoutBuilder(
+      builder: (context, constraints) => constraints.hasBoundedHeight
+          ? SingleChildScrollView(child: card)
+          : card,
     );
   }
 }
