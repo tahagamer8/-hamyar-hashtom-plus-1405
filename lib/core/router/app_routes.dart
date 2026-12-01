@@ -8,6 +8,7 @@ abstract final class AppRoutes {
   static const String settings = '/settings';
   static const String ai = '/ai';
   static const String planner = '/planner';
+  static const String pdfLibrary = '/pdf-library';
   static const String mcqTests = '/mcq-tests';
   static const String interactiveExams = '/interactive-exams';
   static String mcqLevel(String levelId) => '$mcqTests/$levelId';

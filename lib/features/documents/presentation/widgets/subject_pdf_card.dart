@@ -1,19 +1,21 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:hamyar_hashtom_plus/features/documents/presentation/screens/pdf_reader_screen.dart';
+import 'package:hamyar_hashtom_plus/features/documents/data/pdf_repository.dart';
+import 'package:hamyar_hashtom_plus/features/documents/domain/pdf_document_ref.dart';
+import 'package:hamyar_hashtom_plus/features/documents/presentation/providers/pdf_providers.dart';
+import 'package:hamyar_hashtom_plus/features/documents/presentation/widgets/pdf_document_tile.dart';
 import 'package:hamyar_hashtom_plus/features/favorites/presentation/providers/favorites_provider.dart';
 
-class SubjectPdfCard extends ConsumerStatefulWidget {
+/// One subject PDF (notes, sample questions, a term exam or the reasoning
+/// questions) with its favorite toggle and PDF status and actions.
+class SubjectPdfCard extends ConsumerWidget {
   const SubjectPdfCard({
     super.key,
     required this.subjectId,
     required this.subjectTitle,
     this.questionsOnly = false,
     this.examType,
+    this.repository,
   });
 
   final String subjectId;
@@ -23,120 +25,28 @@ class SubjectPdfCard extends ConsumerStatefulWidget {
   /// One of firstTerm, secondTerm, or gifted; ignored for notes and the full bank.
   final String? examType;
 
-  @override
-  ConsumerState<SubjectPdfCard> createState() => _SubjectPdfCardState();
-}
+  /// Overrides the repository of the provider scope (tests).
+  final PdfRepository? repository;
 
-class _SubjectPdfCardState extends ConsumerState<SubjectPdfCard> {
-  bool _busy = false;
-  bool _downloaded = false;
-
-  String get _kind {
-    if (!widget.questionsOnly) return 'notes';
-    return switch (widget.examType) {
-      'firstTerm' => 'firstTerm',
-      'secondTerm' => 'secondTerm',
-      'gifted' => 'gifted',
-      _ => 'questions',
+  PdfKind get _kind {
+    if (!questionsOnly) return PdfKind.notes;
+    return switch (examType) {
+      'firstTerm' => PdfKind.firstTerm,
+      'secondTerm' => PdfKind.secondTerm,
+      'gifted' => PdfKind.gifted,
+      _ => PdfKind.questions,
     };
   }
 
-  String get _fileName {
-    final suffix = switch (_kind) {
-      'notes' => 'Notes',
-      'questions' => 'Questions',
-      'firstTerm' => 'First-Term',
-      'secondTerm' => 'Second-Term',
-      'gifted' => 'Gifted',
-      _ => 'Questions',
-    };
-    return 'Fahmino-${widget.subjectId}-$suffix-FA.pdf';
-  }
-
-  String get _documentLabel {
-    return switch (_kind) {
-      'notes' => 'جزوه',
-      'questions' => 'نمونه‌سؤال فصل‌به‌فصل',
-      'firstTerm' => 'آزمون نوبت اول',
-      'secondTerm' => 'آزمون نوبت دوم',
-      'gifted' => 'پرسش‌های استدلالی سمپاد',
-      _ => 'نمونه‌سؤال',
-    };
-  }
-
-  String get _favoriteKey => 'pdf::${widget.subjectId}::$_kind';
-
-  Future<File> _file() async {
-    final root = await getApplicationDocumentsDirectory();
-    final dir = Directory('${root.path}/Fahmino-PDFs');
-    if (!await dir.exists()) await dir.create(recursive: true);
-    return File('${dir.path}/$_fileName');
-  }
+  /// Same key format as before, so existing favorites keep working.
+  String get _favoriteKey => 'pdf::$subjectId::${_kind.name}';
 
   @override
-  void initState() {
-    super.initState();
-    _check();
-  }
-
-  Future<void> _check() async {
-    try {
-      final file = await _file();
-      final exists = await file.exists() && await file.length() > 0;
-      if (mounted) setState(() => _downloaded = exists);
-    } catch (_) {
-      if (mounted) setState(() => _downloaded = false);
-    }
-  }
-
-  Future<void> _download() async {
-    if (_busy) return;
-    setState(() => _busy = true);
-    try {
-      final file = await _file();
-      if (!await file.exists() || await file.length() == 0) {
-        final data = await rootBundle.load('assets/generated_pdfs/$_fileName');
-        await file.writeAsBytes(
-          data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes),
-          flush: true,
-        );
-      }
-      if (!mounted) return;
-      setState(() => _downloaded = true);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'PDF $_documentLabel ${widget.subjectTitle} برای استفادهٔ آفلاین ذخیره شد.',
-          ),
-        ),
-      );
-    } catch (_) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('ذخیرهٔ PDF ممکن نشد؛ فایل در این نسخه موجود نیست.'),
-        ),
-      );
-    } finally {
-      if (mounted) setState(() => _busy = false);
-    }
-  }
-
-  Future<void> _open() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => PdfReaderScreen(
-          assetPath: 'assets/generated_pdfs/$_fileName',
-          title: '$_documentLabel ${widget.subjectTitle}',
-        ),
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isFavorite = ref.watch(favoritesProvider).contains(_favoriteKey);
+    final repo = repository ?? ref.watch(pdfRepositoryProvider);
+    final document = PdfDocumentRef.subject(subjectId, _kind);
 
     return Card(
       margin: const EdgeInsets.only(bottom: 14),
@@ -147,11 +57,12 @@ class _SubjectPdfCardState extends ConsumerState<SubjectPdfCard> {
           children: [
             Row(
               children: [
-                Icon(Icons.picture_as_pdf_rounded, color: theme.colorScheme.primary),
+                Icon(Icons.picture_as_pdf_rounded,
+                    color: theme.colorScheme.primary),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '$_documentLabel PDF ${widget.subjectTitle}',
+                    '${document.label} PDF $subjectTitle',
                     style: theme.textTheme.titleSmall,
                   ),
                 ),
@@ -168,40 +79,14 @@ class _SubjectPdfCardState extends ConsumerState<SubjectPdfCard> {
                     color: isFavorite ? theme.colorScheme.primary : null,
                   ),
                 ),
-                if (_downloaded)
-                  const Icon(Icons.offline_pin_rounded,
-                      color: Colors.green, size: 20),
               ],
-            ),
-            const SizedBox(height: 5),
-            Text(
-              'فایل را داخل فهمینو بخوان یا برای استفادهٔ آفلاین ذخیره کن.',
-              style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                FilledButton.tonalIcon(
-                  onPressed: _busy ? null : _download,
-                  icon: _busy
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : Icon(_downloaded
-                          ? Icons.download_done_rounded
-                          : Icons.download_rounded),
-                  label: Text(_downloaded ? 'دانلود شده' : 'دانلود PDF'),
-                ),
-                OutlinedButton.icon(
-                  onPressed: _busy ? null : _open,
-                  icon: const Icon(Icons.picture_as_pdf_outlined),
-                  label: const Text('نمایش داخل برنامه'),
-                ),
-              ],
+            PdfDocumentTile(
+              key: ValueKey(document.fileName),
+              document: document,
+              readerTitle: '${document.label} $subjectTitle',
+              repository: repo,
             ),
           ],
         ),

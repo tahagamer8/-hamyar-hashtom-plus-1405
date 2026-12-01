@@ -5,6 +5,7 @@ import 'package:hamyar_hashtom_plus/core/router/app_routes.dart';
 import 'package:hamyar_hashtom_plus/core/widgets/main_shell.dart';
 import 'package:hamyar_hashtom_plus/features/ai/presentation/screens/ai_chat_screen.dart';
 import 'package:hamyar_hashtom_plus/features/content/presentation/screens/content_library_screen.dart';
+import 'package:hamyar_hashtom_plus/features/documents/presentation/screens/pdf_library_screen.dart';
 import 'package:hamyar_hashtom_plus/features/favorites/presentation/screens/favorites_screen.dart';
 import 'package:hamyar_hashtom_plus/features/home/presentation/screens/home_screen.dart';
 import 'package:hamyar_hashtom_plus/features/search/presentation/screens/search_screen.dart';
@@ -59,6 +60,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(path: AppRoutes.ai, builder: (context, state) => const AiChatScreen()),
       GoRoute(path: AppRoutes.planner, builder: (context, state) => const StudyPlannerScreen()),
+      GoRoute(path: AppRoutes.pdfLibrary, builder: (context, state) => const PdfLibraryScreen()),
       GoRoute(
         path: AppRoutes.mcqTests,
         builder: (context, state) => const McqTestsHomeScreen(),
