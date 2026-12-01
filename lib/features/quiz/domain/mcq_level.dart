@@ -20,7 +20,9 @@ enum McqLevel {
   advanced(
     id: 'advanced',
     title: 'پیشرفته',
-    subtitle: 'پرسش‌های چالشی و استدلالی',
+    // The bundled advanced questions are authored reasoning questions with a
+    // single item per chapter, so they are described as such, not as hard.
+    subtitle: 'پرسش‌های استدلالی تألیفی فهمینو',
     isComingSoon: false,
     sourceKey: 'advancedQuestions',
   ),

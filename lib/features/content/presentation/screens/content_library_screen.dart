@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hamyar_hashtom_plus/features/favorites/presentation/providers/favorites_provider.dart';
 import 'package:hamyar_hashtom_plus/core/constants/app_feature.dart';
+import 'package:hamyar_hashtom_plus/core/theme/app_tokens.dart';
+import 'package:hamyar_hashtom_plus/core/widgets/error_retry_view.dart';
 import 'package:hamyar_hashtom_plus/features/quiz/presentation/screens/timed_combined_exam_screen.dart';
 import 'package:hamyar_hashtom_plus/features/documents/presentation/widgets/subject_pdf_card.dart';
 import 'package:hamyar_hashtom_plus/features/content/presentation/widgets/book_page_gallery.dart';
@@ -140,15 +142,14 @@ class _ContentLibraryScreenState extends ConsumerState<ContentLibraryScreen> {
             return const Center(child: CircularProgressIndicator());
           }
           if (snapshot.hasError || !snapshot.hasData) {
-            return const Center(
-              child: Padding(
-                padding: EdgeInsets.all(24),
-                child: Text(
-                  'محتوای این بخش هنوز آماده نشده است.\n'
-                  'می‌توانی بعداً دوباره بررسی کنی.',
-                  textAlign: TextAlign.center,
-                ),
-              ),
+            return ErrorRetryView(
+              message: 'محتوای این بخش هنوز آماده نشده است. می‌توانی دوباره تلاش کنی.',
+              onRetry: () => setState(() {
+                _contentFuture = _loadContent(
+                  DefaultAssetBundle.of(context),
+                  widget.subjectId,
+                );
+              }),
             );
           }
           final subject = snapshot.data!;
@@ -349,7 +350,6 @@ class _ContentLibraryScreenState extends ConsumerState<ContentLibraryScreen> {
                 isExpanded: true,
                 decoration: const InputDecoration(
                   labelText: 'انتخاب فصل یا درس',
-                  border: OutlineInputBorder(),
                   prefixIcon: Icon(Icons.menu_book_rounded),
                 ),
                 items: [
@@ -366,6 +366,25 @@ class _ContentLibraryScreenState extends ConsumerState<ContentLibraryScreen> {
                 onChanged: (value) => setState(() {
                   _selectedChapterIndex = value ?? 0;
                 }),
+              ),
+              const SizedBox(height: AppSpace.sm),
+              Row(
+                children: [
+                  Expanded(
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(20),
+                      child: LinearProgressIndicator(
+                        value: (selectedIndex + 1) / chapters.length,
+                        minHeight: 6,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: AppSpace.md),
+                  Text(
+                    '${selectedIndex + 1} از ${chapters.length}',
+                    style: Theme.of(context).textTheme.labelMedium,
+                  ),
+                ],
               ),
               const SizedBox(height: 14),
               _ChapterContent(
@@ -534,20 +553,22 @@ class _ChapterContent extends ConsumerWidget {
             ] else if (feature == AppFeature.notes) ...[
               for (final point in points) _Bullet(text: point),
             ] else if (feature == AppFeature.solutions) ...[
+              _SolutionNote(theme: theme),
+              const SizedBox(height: 12),
+              Text('مثال', style: theme.textTheme.titleSmall),
+              const SizedBox(height: 4),
               Text(chapter['example'] as String? ?? 'مثال آموزشی',
                   style: theme.textTheme.bodyMedium),
-              const SizedBox(height: 10),
+              if (steps.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text('مراحل کار', style: theme.textTheme.titleSmall),
+                const SizedBox(height: 8),
+              ],
               for (var i = 0; i < steps.length; i++)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      CircleAvatar(radius: 12, child: Text('${i + 1}')),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(steps[i])),
-                    ],
-                  ),
+                _StepRow(
+                  number: i + 1,
+                  text: steps[i],
+                  isLast: i == steps.length - 1,
                 ),
             ] else if (feature == AppFeature.sampleExams) ...[
               for (var i = 0; i < questions.length; i++)
@@ -555,6 +576,102 @@ class _ChapterContent extends ConsumerWidget {
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// States honestly what the step-by-step section is: a worked example and a
+/// suggested method for the chapter, not the textbook's answer key.
+class _SolutionNote extends StatelessWidget {
+  const _SolutionNote({required this.theme});
+  final ThemeData theme;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = theme.colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: colors.secondaryContainer.withAlpha(110),
+        borderRadius: BorderRadius.circular(12),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.info_outline_rounded,
+              color: colors.onSecondaryContainer, size: 19),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'مثال و مراحل پیشنهادی هر فصل؛ جایگزین پاسخ‌نامهٔ رسمی کتاب نیست.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colors.onSecondaryContainer,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One numbered step with a connector line to the next step.
+class _StepRow extends StatelessWidget {
+  const _StepRow({
+    required this.number,
+    required this.text,
+    required this.isLast,
+  });
+  final int number;
+  final String text;
+  final bool isLast;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    return IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Column(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: colors.primaryContainer,
+                ),
+                child: Text(
+                  '$number',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: colors.onPrimaryContainer,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              if (!isLast)
+                Expanded(
+                  child: Container(
+                    width: 2,
+                    margin: const EdgeInsets.symmetric(vertical: 2),
+                    color: colors.outlineVariant,
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 12, top: 2),
+              child: Text(text, style: theme.textTheme.bodyMedium),
+            ),
+          ),
+        ],
       ),
     );
   }
