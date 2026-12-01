@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:pdfx/pdfx.dart';
 
 /// In-app PDF reader for the learning materials bundled with Fahmino.
+///
+/// The files are assets of the app, so they always open without a network.
 class PdfReaderScreen extends StatefulWidget {
   const PdfReaderScreen({
     super.key,
@@ -17,20 +19,29 @@ class PdfReaderScreen extends StatefulWidget {
 }
 
 class _PdfReaderScreenState extends State<PdfReaderScreen> {
-  late final PdfControllerPinch _controller;
+  late PdfControllerPinch _controller;
+
+  PdfControllerPinch _createController() => PdfControllerPinch(
+        document: PdfDocument.openAsset(widget.assetPath),
+      );
 
   @override
   void initState() {
     super.initState();
-    _controller = PdfControllerPinch(
-      document: PdfDocument.openAsset(widget.assetPath),
-    );
+    _controller = _createController();
   }
 
   @override
   void dispose() {
     _controller.dispose();
     super.dispose();
+  }
+
+  /// Reopens the document after a failure.
+  void _retry() {
+    final previous = _controller;
+    setState(() => _controller = _createController());
+    previous.dispose();
   }
 
   void _previousPage() {
@@ -70,6 +81,18 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
             ),
           ),
         ],
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(3),
+          child: PdfPageNumber(
+            controller: _controller,
+            builder: (_, page, loadingState, pagesCount) => LinearProgressIndicator(
+              minHeight: 3,
+              value: pagesCount == null || pagesCount == 0
+                  ? null
+                  : (page / pagesCount).clamp(0.0, 1.0),
+            ),
+          ),
+        ),
       ),
       body: Column(
         children: [
@@ -90,17 +113,26 @@ class _PdfReaderScreenState extends State<PdfReaderScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        const Icon(Icons.picture_as_pdf_outlined, size: 48),
+                        Icon(
+                          Icons.picture_as_pdf_outlined,
+                          size: 48,
+                          color: theme.colorScheme.error,
+                        ),
                         const SizedBox(height: 12),
                         const Text(
                           'باز کردن این فایل PDF ممکن نشد.',
                           textAlign: TextAlign.center,
                         ),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 4),
                         Text(
-                          error.toString(),
+                          'این مشکل مربوط به اینترنت نیست. می‌توانی دوباره تلاش کنی.',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall,
+                        ),
+                        const SizedBox(height: 12),
+                        FilledButton.tonal(
+                          onPressed: _retry,
+                          child: const Text('تلاش دوباره'),
                         ),
                       ],
                     ),

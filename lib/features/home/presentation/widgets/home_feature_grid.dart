@@ -70,10 +70,12 @@ class _FeatureCard extends StatelessWidget {
         2;
   }
 
+  // The step-by-step section holds one worked example and suggested steps per
+  // chapter, not textbook answer keys, so its description says exactly that.
   String get _description => switch (feature) {
         AppFeature.lessons => 'فصل‌ها را درس‌به‌درس یاد بگیر',
         AppFeature.notes => 'خلاصه‌ها و نکته‌های امتحانی',
-        AppFeature.solutions => 'پاسخ تمرین‌ها با راه‌حل مرحله‌ای',
+        AppFeature.solutions => 'مثال و مراحل کار هر فصل',
         AppFeature.sampleExams => 'سؤال‌های طبقه‌بندی‌شده با پاسخ',
         AppFeature.quiz => 'خودت را با آزمون بسنج',
         AppFeature.favorites => 'مطالب مهمت را یک‌جا ببین',
