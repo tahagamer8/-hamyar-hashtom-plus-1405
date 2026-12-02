@@ -521,5 +521,38 @@ class ContentQualityAuditTests(unittest.TestCase):
         self.assertFalse(question_is_valid(question))
 
 
+    def test_science_biotechnology_chapter_has_dedicated_content_and_independent_practice(self):
+        root = Path(__file__).resolve().parents[1]
+        pack = json.loads(
+            (root / "assets/content/subjects/science.json").read_text(encoding="utf-8")
+        )
+        chapter = pack["chapters"][6]
+        result = audit_chapter("science", pack["title"], pack, chapter, 7)
+
+        self.assertEqual(chapter["title"], "الفبای زیست‌فناوری")
+        self.assertGreaterEqual(len(chapter["lessonContent"]), 3000)
+        self.assertEqual(len(chapter["points"]), 8)
+        self.assertEqual(len(chapter["commonMistakes"]), 7)
+        self.assertEqual(len(chapter["learningObjectives"]), 6)
+        self.assertEqual(len(chapter["workedExamples"]), 2)
+        self.assertEqual(len(chapter["questions"]), 5)
+        self.assertEqual(len(chapter["advancedQuestions"]), 3)
+        self.assertEqual(len(chapter["chapterExam"]), 8)
+        self.assertTrue(result["pedagogicalComplete"])
+        self.assertFalse(result["sourceMapped"])
+        self.assertEqual(result["status"], "نیازمند منبع")
+        self.assertEqual(result["independentQuestionFormats"],
+                         ["multiple_choice", "short_answer", "true_false"])
+        self.assertEqual(result["reusedBasePromptAdvancedQuestionCount"], 0)
+        self.assertEqual(result["reusedPointRestatementCount"], 0)
+        self.assertEqual(result["genericLearningGoalCount"], 0)
+        self.assertEqual(result["genericPointExplanationCount"], 0)
+        self.assertEqual(result["genericFinalCheckStepCount"], 0)
+        for term in ("مخمر", "تخمیر", "کربن‌دی‌اکسید", "آنزیم", "کنترل کیفیت"):
+            self.assertIn(term, chapter["lessonContent"])
+        self.assertEqual(chapter["sourceMapping"]["printedPageStart"], 55)
+        self.assertEqual(chapter["sourceMapping"]["physicalPdfPageMappingStatus"], "not_verified")
+
+
 if __name__ == "__main__":
     unittest.main()
