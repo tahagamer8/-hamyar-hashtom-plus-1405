@@ -3,6 +3,24 @@
 This file is the recovery point for the work on branch `feature/exam-sections-2a`.
 Read it first when resuming. It is updated after every batch.
 
+## 0. EXACT NEXT ACTION (read this first)
+
+**Open a DRAFT pull request from `feature/exam-sections-2a` into `main`, for CI
+validation only. It must never be merged.**
+
+- Status of permission: **PENDING.** The owner has not yet answered. Rule in
+  force: no pull request without the owner's explicit permission. Do not open it
+  until the owner says yes.
+- Why a pull request: it is the only way the available tools can start the
+  workflow (it runs on pull requests) AND read the results (check runs of a pull
+  request). Pushes to this branch trigger nothing, and no tool can dispatch a
+  workflow or read run logs.
+- After it is open: read the check runs, fix every root cause (compile error,
+  analyzer warning, test failure, dependency or asset-generation problem), commit,
+  re-read the checks, and record the real results in section 2 of this file.
+- If the owner declines: continue with Batch C (content audit) and keep every code
+  change labelled unverified.
+
 ## 1. Where things stand
 
 | Item | Value |
@@ -10,8 +28,11 @@ Read it first when resuming. It is updated after every batch.
 | Repository | `tahagamer8/-hamyar-hashtom-plus-1405` |
 | Working branch | `feature/exam-sections-2a` |
 | Base (`main`, never modified) | `518db98` (its message says "Verified by CI run 809") |
-| Last code commit before this file | `e090ff8` |
-| Batch recorded here | Batch A - validation attempt and progress record |
+| Last code commit | `e090ff8` |
+| Previous progress-record commit | `3c48036` |
+| Checkpoint recorded here | usage-limit checkpoint, after Batch A |
+| Working tree | Clean. All work is pushed directly to the branch through the API; there is no local checkout and nothing is uncommitted. |
+| Open pull requests for this branch | None |
 
 Rules in force: never modify or merge into `main`; no pull request without the
 owner's permission; never run `extract.yml`; no secrets in code; nothing is
@@ -20,7 +41,8 @@ called verified unless a test or build actually succeeded.
 ## 2. Verification status (read this before trusting anything)
 
 **No test, analysis or build has been executed for any commit on this branch.**
-Everything below is "implemented, unverified".
+Everything below is "implemented, unverified". No APK has been built from this
+branch.
 
 Why nothing could be executed:
 
@@ -72,6 +94,7 @@ It does **not** check that the PDFs are inside the finished APK.
 | `733227c` | fix: compile and analyze errors found by review |
 | `069b1f6` | test: 70 PDFs in the asset bundle; `tooling/verify_apk_pdfs.py` |
 | `e090ff8` | fix: delete-all clears interrupted-save leftovers |
+| `3c48036` | docs: first version of this file |
 
 ## 4. Completed tasks (implemented, unverified)
 
@@ -167,13 +190,11 @@ Rewritten: `test/exam_sections_navigation_test.dart`. Existing tests were not ed
 11. Deprecated `value:` parameter still used by a dropdown in the content library
     (analyzer info only).
 
-## 7. Exact next steps (one batch at a time)
+## 7. Roadmap (one batch at a time)
 
-- **Batch B - get CI feedback (blocked on the owner).** Either the owner permits a
-  *draft* pull request into `main` that is never merged (then check runs become
-  readable and every failure can be fixed), or the owner starts "Build Fahmino
-  Separate APK" on this branch and reports the failing step. Then fix, commit and
-  record the result here. Nothing below should be called working before this.
+- **Batch B - get CI feedback.** See section 0: open a draft pull request into
+  `main` (never merge) once the owner permits it, read the check runs, fix root
+  causes, record real results. Nothing below should be called working before this.
 - **Batch C - content audit.** Read the remaining 12 packs one at a time, record
   findings in `docs/CONTENT_AUDIT.md` (duplicates, empty fields, page ranges,
   question quality). Change no content without a source.
@@ -187,7 +208,7 @@ Rewritten: `test/exam_sections_navigation_test.dart`. Existing tests were not ed
 
 ## 8. How to resume
 
-1. Read this file, then `git log` of the branch.
-2. Do one batch, commit it, update sections 1, 2, 3, 6 and 7 of this file, commit
-   that too.
+1. Read section 0 of this file, then the commit log of the branch.
+2. Do one batch, commit it, update sections 0, 1, 2, 3, 6 and 7 of this file, then
+   commit that too.
 3. Never mark an item verified without a passing run of the relevant check.
