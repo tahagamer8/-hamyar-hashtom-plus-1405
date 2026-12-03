@@ -360,14 +360,15 @@ class PdfRepository {
     );
   }
 
-  /// Deletes every saved copy in [fileNames]; returns how many were removed.
+  /// Deletes every saved copy in [fileNames] and any leftover of an
+  /// interrupted save; returns how many saved copies were removed.
   Future<int> deleteAllSaved(List<String> fileNames) async {
     var removed = 0;
     for (final name in fileNames) {
-      if (await savedCopy(name) != null) {
-        await deleteSaved(name);
-        removed++;
-      }
+      final hadCopy = await savedCopy(name) != null;
+      // Also clears a partial file when there is no finished copy.
+      await deleteSaved(name);
+      if (hadCopy) removed++;
     }
     return removed;
   }
