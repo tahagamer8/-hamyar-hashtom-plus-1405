@@ -554,5 +554,46 @@ class ContentQualityAuditTests(unittest.TestCase):
         self.assertEqual(chapter["sourceMapping"]["physicalPdfPageMappingStatus"], "not_verified")
 
 
+    def test_science_electricity_chapter_has_original_electrostatics_and_circuit_pack(self):
+        root = Path(__file__).resolve().parents[1]
+        pack = json.loads(
+            (root / "assets/content/subjects/science.json").read_text(encoding="utf-8")
+        )
+        chapter = pack["chapters"][8]
+        result = audit_chapter("science", pack["title"], pack, chapter, 9)
+
+        self.assertEqual(chapter["title"], "الکتریسیته")
+        self.assertGreaterEqual(len(chapter["lessonContent"]), 3500)
+        self.assertEqual(len(chapter["points"]), 8)
+        self.assertEqual(len(chapter["commonMistakes"]), 7)
+        self.assertEqual(len(chapter["learningObjectives"]), 6)
+        self.assertEqual(len(chapter["workedExamples"]), 2)
+        self.assertEqual(len(chapter["questions"]), 5)
+        self.assertEqual(len(chapter["advancedQuestions"]), 3)
+        self.assertEqual(len(chapter["chapterExam"]), 8)
+        self.assertEqual(len(chapter["solutionSteps"]), 4)
+        self.assertTrue(all(len(step) >= 80 for step in chapter["solutionSteps"]))
+        self.assertTrue(result["pedagogicalComplete"])
+        self.assertFalse(result["sourceMapped"])
+        self.assertEqual(result["status"], "نیازمند منبع")
+        self.assertEqual(
+            result["independentQuestionFormats"],
+            ["multiple_choice", "short_answer", "true_false"],
+        )
+        self.assertEqual(result["reusedBasePromptAdvancedQuestionCount"], 0)
+        self.assertEqual(result["reusedPointRestatementCount"], 0)
+        self.assertEqual(result["genericLearningGoalCount"], 0)
+        self.assertEqual(result["genericPointExplanationCount"], 0)
+        self.assertEqual(result["genericFinalCheckStepCount"], 0)
+        for term in ("الکترون", "الکتروسکوپ", "قطبیده", "اختلاف پتانسیل", "مدار سری", "مدار موازی"):
+            self.assertIn(term, chapter["lessonContent"])
+        self.assertEqual(chapter["sourceMapping"]["officialTocEntry"], "الکتریسییته")
+        self.assertEqual(chapter["sourceMapping"]["printedPageStart"], 76)
+        self.assertEqual(chapter["sourceMapping"]["printedPageEnd"], 88)
+        self.assertEqual(
+            chapter["sourceMapping"]["physicalPdfPageMappingStatus"], "not_verified"
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
