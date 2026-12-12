@@ -75,6 +75,7 @@ class _ContentLibraryScreenState extends ConsumerState<ContentLibraryScreen> {
 
     switch (item['questionType']) {
       case 'short_answer':
+      case 'constructed_response':
         return answer is String && answer.trim().isNotEmpty;
       case 'true_false':
         return answer == 'درست' || answer == 'نادرست';
@@ -913,7 +914,8 @@ class _QuizChapterState extends State<_QuizChapter> {
   ) {
     final theme = Theme.of(context);
     final type = question['questionType'] as String? ?? 'multiple_choice';
-    final isShortAnswer = type == 'short_answer';
+    final isShortAnswer =
+        type == 'short_answer' || type == 'constructed_response';
     final options = type == 'true_false'
         ? const ['درست', 'نادرست']
         : (question['options'] as List<dynamic>? ?? const [])
