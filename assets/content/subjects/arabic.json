@@ -757,6 +757,7 @@
   "textbookEdition": "چاپ اول، ۱۴۰۵",
   "textbookSource": "کتاب رسمی پایه هشتم، سازمان پژوهش و برنامه‌ریزی آموزشی؛ مرجع انتشار رسمی: https://chap.sch.ir/",
   "textbookSourceFile": "Arabi-8_Daneshchi.iR.pdf",
-  "textbookContentsVerified": true,
-  "sampleQuestionBankVersion": 1
+  "textbookContentsVerified": false,
+  "sampleQuestionBankVersion": 1,
+  "textbookSourceVerificationNote": "در ممیزی ۱۴۰۵/۱۰/۰۵، فایل منبع معرفی‌شده با نام Arabi-8_Daneshchi.iR.pdf در میزبان ثالث شناسایی شد؛ دریافت و تطبیق مستقیم PDF از chap.sch.ir، ثبت SHA-256 و تأیید نسخه/کامل‌بودن انجام نشده است. بنابراین ادعای textbookContentsVerified تا زمان احراز منبع رسمی تعلیق می‌شود. فایل کتاب یا متن آن در مخزن بازنشر نشود."
 }
